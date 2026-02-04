@@ -1,0 +1,20 @@
+{
+  "name": "quiz-hustlers",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "dev:payload": "turbo dev --filter=@quiz-hustlers/payload",
+    "dev:web": "turbo dev --filter=@quiz-hustlers/web",
+    "seed": "bun run scripts/seed.ts",
+    "seed:clean": "bun run scripts/seed.ts --clean"
+  },
+  "devDependencies": {
+    "turbo": "^2"
+  }
+}

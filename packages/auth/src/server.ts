@@ -1,0 +1,61 @@
+import { betterAuth } from 'better-auth'
+import { organization, admin as adminPlugin } from 'better-auth/plugins'
+import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { db, member as memberTable, eq } from '@quiz-hustlers/db'
+import { ac, admin, member, owner } from './permissions'
+
+export const auth = betterAuth({
+  database: drizzleAdapter(db, { provider: 'pg' }),
+  emailAndPassword: { enabled: true },
+  advanced: {
+    database: {
+      generateId: 'uuid',
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          if (!session.activeOrganizationId) {
+            const firstMembership = await db
+              .select({ organizationId: memberTable.organizationId })
+              .from(memberTable)
+              .where(eq(memberTable.userId, session.userId))
+              .limit(1)
+              .then((rows) => rows[0])
+
+            if (firstMembership) {
+              return {
+                data: {
+                  ...session,
+                  activeOrganizationId: firstMembership.organizationId,
+                },
+              }
+            }
+          }
+          return { data: session }
+        },
+      },
+    },
+  },
+  plugins: [
+    adminPlugin(),
+    organization({
+      schema: {
+        organization: {
+          modelName: 'space',
+        },
+      },
+      // AC and roles for Access control.
+      ac,
+      roles: {
+        owner,
+        admin,
+        member,
+      },
+    }),
+
+    tanstackStartCookies(), // must be last
+  ],
+})

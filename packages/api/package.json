@@ -1,0 +1,22 @@
+{
+  "name": "@quiz-hustlers/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@orpc/client": "^1.13.4",
+    "@orpc/react": "^1.13.4",
+    "@orpc/server": "^1.13.4",
+    "@quiz-hustlers/db": "workspace:*",
+    "zod": "^4.3.6"
+  }
+}
