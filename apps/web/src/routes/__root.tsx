@@ -1,13 +1,19 @@
-import { HeadContent, Scripts, createRootRoute, Link } from '@tanstack/react-router'
+import {
+  HeadContent,
+  Scripts,
+  Link,
+  Outlet,
+  createRootRouteWithContext,
+} from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
 
 import appCss from '../styles.css?url'
 import { ThemeProvider } from '@/components/theme-provider'
+import type { RouterContext } from '@/router'
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
       {
@@ -30,7 +36,7 @@ export const Route = createRootRoute({
   }),
 
   notFoundComponent: NotFound,
-  shellComponent: RootDocument,
+  component: RootDocument,
 })
 
 function NotFound() {
@@ -45,17 +51,8 @@ function NotFound() {
   )
 }
 
-function RootDocument({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 60 * 1000,
-          },
-        },
-      })
-  )
+function RootDocument() {
+  const { queryClient } = Route.useRouteContext()
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -82,7 +79,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-            {children}
+            <Outlet />
           </ThemeProvider>
         </QueryClientProvider>
         <TanStackDevtools

@@ -41,6 +41,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Spinner } from '@/components/ui/spinner'
 
 import { DataTablePagination } from './data-table-pagination'
 import { DraggableRow, StaticRow } from './data-table-row'
@@ -188,7 +189,10 @@ export function DataTable<TData, TValue>({
         {isLoading ? (
           <TableRow>
             <TableCell colSpan={columns.length} className="h-24 text-center">
-              Loading...
+              <div className="flex items-center justify-center gap-2">
+                <Spinner className="h-4 w-4" />
+                <span>Loading...</span>
+              </div>
             </TableCell>
           </TableRow>
         ) : table.getRowModel().rows?.length ? (

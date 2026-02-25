@@ -1,52 +1,33 @@
-# Role-Based Access Control (RBAC) Matrix
+# RBAC Matrix (Template Baseline)
 
-This document outlines the permissions configured for the Organization system.
+This template defines RBAC in [`packages/auth/src/permissions.ts`](/Users/hussam/Dev/my_apps/tanstackstart-betterauth-monorepo-template/packages/auth/src/permissions.ts) and enforces it in API handlers through `orgMiddleware` + `ensurePermission`.
 
-| Capability                 | Resource                | Action                       | Member | Admin | Owner |
-| :------------------------- | :---------------------- | :--------------------------- | :----: | :---: | :---: |
-| **View Organization**      | `organization`          | N/A (read)                   |   ✅   |  ✅   |  ✅   |
-| **Update Organization**    | `organization`          | `update`                     |   ❌   |  ✅   |  ✅   |
-| **Delete Organization**    | `organization`          | `delete`                     |   ❌   |  ❌   |  ✅   |
-| **View Members**           | `member`                | N/A (read)                   |   ✅   |  ✅   |  ✅   |
-| **Invite Members**         | `member` / `invitation` | `create`                     |   ❌   |  ✅   |  ✅   |
-| **Update Roles**           | `member`                | `update`                     |   ❌   |  ✅   |  ✅   |
-| **Remove Members**         | `member`                | `delete`                     |   ❌   |  ✅   |  ✅   |
-| **Manage Access Controls** | `ac`                    | `create`, `update`, `delete` |   ❌   |  ✅   |  ✅   |
+## Resources and Actions
 
-## Implementation Details for Developers
+| Resource | Actions |
+| :-- | :-- |
+| `organization` | `update`, `delete` |
+| `member` | `create`, `update`, `delete` |
+| `playbook` | `create`, `read`, `update`, `delete` |
 
-Permissions are defined in `packages/auth/src/permissions.ts` using `better-auth`'s Access Control system.
+## Role Defaults
 
-We inherit default permissions using the spread operator to ensure stability:
+| Role | Organization | Member | Playbook |
+| :-- | :-- | :-- | :-- |
+| `member` | inherited Better Auth defaults | inherited Better Auth defaults | `read` |
+| `admin` | `update` | `create`, `update`, `delete` | `create`, `read`, `update`, `delete` |
+| `owner` | `update`, `delete` | `create`, `update`, `delete` | `create`, `read`, `update`, `delete` |
 
-```typescript
-const admin = ac.newRole({
-  ...adminAc.statements, // Inherits defaults
-  // Custom overrides here
-})
+## Server Enforcement Example
+
+```ts
+await context.orgHelper.ensurePermission({ playbook: ['create'] })
 ```
 
-### Checking Permissions
+## Route Guard Example (`beforeLoad`)
 
-**Server-Side:**
+`/dashboard/playbook/create` prefetches:
+1. Active organization (`members.listByActiveOrg`)
+2. Permission check (`playbooks.canCreate`)
 
-```typescript
-// RPC Middleware
-ctx.orgHelper.ensureRole(['admin', 'owner'])
-
-// OR manual check
-const canDelete = await auth.api.hasPermission({
-  headers,
-  body: {
-    permission: { organization: ['delete'] },
-  },
-})
-```
-
-**Client-Side:**
-
-```typescript
-const { data: canManage } = authClient.usePermission({
-  organization: ['update'],
-})
-```
+If permission fails, the route renders "You are not authorized." instead of submitting mutations and failing late.

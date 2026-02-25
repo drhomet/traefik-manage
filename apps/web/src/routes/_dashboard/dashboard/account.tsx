@@ -17,6 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/_dashboard/dashboard/account')({
+  ssr: 'data-only',
   component: AccountPage,
 })
 

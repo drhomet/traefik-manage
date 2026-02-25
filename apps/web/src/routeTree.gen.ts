@@ -24,9 +24,12 @@ import { Route as OldDashboardAdminUsersRouteImport } from './routes/old-dashboa
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc.$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/_dashboard/settings/organization'
+import { Route as DashboardDashboardPlaybooksRouteImport } from './routes/_dashboard/dashboard/playbooks'
 import { Route as DashboardDashboardMembersRouteImport } from './routes/_dashboard/dashboard/members'
+import { Route as DashboardDashboardInvitationsRouteImport } from './routes/_dashboard/dashboard/invitations'
 import { Route as DashboardDashboardAccountRouteImport } from './routes/_dashboard/dashboard/account'
 import { Route as OldDashboardAdminSpacesIndexRouteImport } from './routes/old-dashboard/admin/spaces/index'
+import { Route as DashboardDashboardPlaybookCreateRouteImport } from './routes/_dashboard/dashboard/playbook.create'
 import { Route as OldDashboardAdminSpacesSpaceIdMembersRouteImport } from './routes/old-dashboard/admin/spaces/$spaceId/members'
 
 const OldDashboardRouteRoute = OldDashboardRouteRouteImport.update({
@@ -104,10 +107,22 @@ const DashboardSettingsOrganizationRoute =
     path: '/settings/organization',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardDashboardPlaybooksRoute =
+  DashboardDashboardPlaybooksRouteImport.update({
+    id: '/dashboard/playbooks',
+    path: '/dashboard/playbooks',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardDashboardMembersRoute =
   DashboardDashboardMembersRouteImport.update({
     id: '/dashboard/members',
     path: '/dashboard/members',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardDashboardInvitationsRoute =
+  DashboardDashboardInvitationsRouteImport.update({
+    id: '/dashboard/invitations',
+    path: '/dashboard/invitations',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
 const DashboardDashboardAccountRoute =
@@ -121,6 +136,12 @@ const OldDashboardAdminSpacesIndexRoute =
     id: '/spaces/',
     path: '/spaces/',
     getParentRoute: () => OldDashboardAdminRoute,
+  } as any)
+const DashboardDashboardPlaybookCreateRoute =
+  DashboardDashboardPlaybookCreateRouteImport.update({
+    id: '/dashboard/playbook/create',
+    path: '/dashboard/playbook/create',
+    getParentRoute: () => DashboardRouteRoute,
   } as any)
 const OldDashboardAdminSpacesSpaceIdMembersRoute =
   OldDashboardAdminSpacesSpaceIdMembersRouteImport.update({
@@ -139,12 +160,15 @@ export interface FileRoutesByFullPath {
   '/onboarding/create-organization': typeof OnboardingCreateOrganizationRoute
   '/old-dashboard/': typeof OldDashboardIndexRoute
   '/dashboard/account': typeof DashboardDashboardAccountRoute
+  '/dashboard/invitations': typeof DashboardDashboardInvitationsRoute
   '/dashboard/members': typeof DashboardDashboardMembersRoute
+  '/dashboard/playbooks': typeof DashboardDashboardPlaybooksRoute
   '/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/old-dashboard/admin/users': typeof OldDashboardAdminUsersRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
+  '/dashboard/playbook/create': typeof DashboardDashboardPlaybookCreateRoute
   '/old-dashboard/admin/spaces/': typeof OldDashboardAdminSpacesIndexRoute
   '/old-dashboard/admin/spaces/$spaceId/members': typeof OldDashboardAdminSpacesSpaceIdMembersRoute
 }
@@ -157,12 +181,15 @@ export interface FileRoutesByTo {
   '/onboarding/create-organization': typeof OnboardingCreateOrganizationRoute
   '/old-dashboard': typeof OldDashboardIndexRoute
   '/dashboard/account': typeof DashboardDashboardAccountRoute
+  '/dashboard/invitations': typeof DashboardDashboardInvitationsRoute
   '/dashboard/members': typeof DashboardDashboardMembersRoute
+  '/dashboard/playbooks': typeof DashboardDashboardPlaybooksRoute
   '/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/old-dashboard/admin/users': typeof OldDashboardAdminUsersRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
+  '/dashboard/playbook/create': typeof DashboardDashboardPlaybookCreateRoute
   '/old-dashboard/admin/spaces': typeof OldDashboardAdminSpacesIndexRoute
   '/old-dashboard/admin/spaces/$spaceId/members': typeof OldDashboardAdminSpacesSpaceIdMembersRoute
 }
@@ -179,12 +206,15 @@ export interface FileRoutesById {
   '/_marketing/': typeof MarketingIndexRoute
   '/old-dashboard/': typeof OldDashboardIndexRoute
   '/_dashboard/dashboard/account': typeof DashboardDashboardAccountRoute
+  '/_dashboard/dashboard/invitations': typeof DashboardDashboardInvitationsRoute
   '/_dashboard/dashboard/members': typeof DashboardDashboardMembersRoute
+  '/_dashboard/dashboard/playbooks': typeof DashboardDashboardPlaybooksRoute
   '/_dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/old-dashboard/admin/users': typeof OldDashboardAdminUsersRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
+  '/_dashboard/dashboard/playbook/create': typeof DashboardDashboardPlaybookCreateRoute
   '/old-dashboard/admin/spaces/': typeof OldDashboardAdminSpacesIndexRoute
   '/old-dashboard/admin/spaces/$spaceId/members': typeof OldDashboardAdminSpacesSpaceIdMembersRoute
 }
@@ -200,12 +230,15 @@ export interface FileRouteTypes {
     | '/onboarding/create-organization'
     | '/old-dashboard/'
     | '/dashboard/account'
+    | '/dashboard/invitations'
     | '/dashboard/members'
+    | '/dashboard/playbooks'
     | '/settings/organization'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/old-dashboard/admin/users'
     | '/dashboard/'
+    | '/dashboard/playbook/create'
     | '/old-dashboard/admin/spaces/'
     | '/old-dashboard/admin/spaces/$spaceId/members'
   fileRoutesByTo: FileRoutesByTo
@@ -218,12 +251,15 @@ export interface FileRouteTypes {
     | '/onboarding/create-organization'
     | '/old-dashboard'
     | '/dashboard/account'
+    | '/dashboard/invitations'
     | '/dashboard/members'
+    | '/dashboard/playbooks'
     | '/settings/organization'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/old-dashboard/admin/users'
     | '/dashboard'
+    | '/dashboard/playbook/create'
     | '/old-dashboard/admin/spaces'
     | '/old-dashboard/admin/spaces/$spaceId/members'
   id:
@@ -239,12 +275,15 @@ export interface FileRouteTypes {
     | '/_marketing/'
     | '/old-dashboard/'
     | '/_dashboard/dashboard/account'
+    | '/_dashboard/dashboard/invitations'
     | '/_dashboard/dashboard/members'
+    | '/_dashboard/dashboard/playbooks'
     | '/_dashboard/settings/organization'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/old-dashboard/admin/users'
     | '/_dashboard/dashboard/'
+    | '/_dashboard/dashboard/playbook/create'
     | '/old-dashboard/admin/spaces/'
     | '/old-dashboard/admin/spaces/$spaceId/members'
   fileRoutesById: FileRoutesById
@@ -366,11 +405,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsOrganizationRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/_dashboard/dashboard/playbooks': {
+      id: '/_dashboard/dashboard/playbooks'
+      path: '/dashboard/playbooks'
+      fullPath: '/dashboard/playbooks'
+      preLoaderRoute: typeof DashboardDashboardPlaybooksRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/_dashboard/dashboard/members': {
       id: '/_dashboard/dashboard/members'
       path: '/dashboard/members'
       fullPath: '/dashboard/members'
       preLoaderRoute: typeof DashboardDashboardMembersRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/dashboard/invitations': {
+      id: '/_dashboard/dashboard/invitations'
+      path: '/dashboard/invitations'
+      fullPath: '/dashboard/invitations'
+      preLoaderRoute: typeof DashboardDashboardInvitationsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/_dashboard/dashboard/account': {
@@ -387,6 +440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OldDashboardAdminSpacesIndexRouteImport
       parentRoute: typeof OldDashboardAdminRoute
     }
+    '/_dashboard/dashboard/playbook/create': {
+      id: '/_dashboard/dashboard/playbook/create'
+      path: '/dashboard/playbook/create'
+      fullPath: '/dashboard/playbook/create'
+      preLoaderRoute: typeof DashboardDashboardPlaybookCreateRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/old-dashboard/admin/spaces/$spaceId/members': {
       id: '/old-dashboard/admin/spaces/$spaceId/members'
       path: '/spaces/$spaceId/members'
@@ -399,16 +459,22 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteRouteChildren {
   DashboardDashboardAccountRoute: typeof DashboardDashboardAccountRoute
+  DashboardDashboardInvitationsRoute: typeof DashboardDashboardInvitationsRoute
   DashboardDashboardMembersRoute: typeof DashboardDashboardMembersRoute
+  DashboardDashboardPlaybooksRoute: typeof DashboardDashboardPlaybooksRoute
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
   DashboardDashboardIndexRoute: typeof DashboardDashboardIndexRoute
+  DashboardDashboardPlaybookCreateRoute: typeof DashboardDashboardPlaybookCreateRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardDashboardAccountRoute: DashboardDashboardAccountRoute,
+  DashboardDashboardInvitationsRoute: DashboardDashboardInvitationsRoute,
   DashboardDashboardMembersRoute: DashboardDashboardMembersRoute,
+  DashboardDashboardPlaybooksRoute: DashboardDashboardPlaybooksRoute,
   DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,
   DashboardDashboardIndexRoute: DashboardDashboardIndexRoute,
+  DashboardDashboardPlaybookCreateRoute: DashboardDashboardPlaybookCreateRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(

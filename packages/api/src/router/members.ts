@@ -76,6 +76,79 @@ const listBySpace = protectedProcedure
         }
     })
 
+// List members for the current user's active organization
+const listByActiveOrg = protectedProcedure
+    .input(
+        z.object({
+            page: z.number().min(1).default(1),
+            limit: z.number().min(1).max(100).default(10),
+        })
+    )
+    .handler(async ({ input, context }) => {
+        const sessionData = await auth.api.getSession({
+            headers: context.headers,
+        })
+
+        const organizationId = sessionData?.session?.activeOrganizationId
+
+        if (!organizationId) {
+            return {
+                members: [],
+                pagination: {
+                    page: input.page,
+                    limit: input.limit,
+                    totalCount: 0,
+                    totalPages: 0,
+                },
+            }
+        }
+
+        const offset = (input.page - 1) * input.limit
+
+        const rolePriority = sql`CASE ${memberTable.role}
+            WHEN 'owner' THEN 0
+            WHEN 'admin' THEN 1
+            WHEN 'member' THEN 2
+            ELSE 3
+        END`
+
+        const [{ total }] = await context.db
+            .select({ total: count() })
+            .from(memberTable)
+            .where(eq(memberTable.organizationId, organizationId))
+
+        const members = await context.db
+            .select({
+                id: memberTable.id,
+                organizationId: memberTable.organizationId,
+                userId: memberTable.userId,
+                role: memberTable.role,
+                createdAt: memberTable.createdAt,
+                user: {
+                    id: userTable.id,
+                    name: userTable.name,
+                    email: userTable.email,
+                    image: userTable.image,
+                },
+            })
+            .from(memberTable)
+            .innerJoin(userTable, eq(memberTable.userId, userTable.id))
+            .where(eq(memberTable.organizationId, organizationId))
+            .orderBy(asc(rolePriority), asc(memberTable.createdAt))
+            .limit(input.limit)
+            .offset(offset)
+
+        return {
+            members: members as (typeof members[number] & { role: 'owner' | 'admin' | 'member' })[],
+            pagination: {
+                page: input.page,
+                limit: input.limit,
+                totalCount: total,
+                totalPages: Math.ceil(total / input.limit),
+            },
+        }
+    })
+
 // List all memberships for a user (Keeps protectedProcedure as it focuses on USER not ORG context)
 const listByUser = protectedProcedure
     .input(
@@ -218,7 +291,7 @@ const remove = protectedProcedure
         // RBAC Check: Only admins/owners can remove members
         await context.orgHelper.ensurePermission({ member: ['delete'] })
 
-        const result = await auth.api.removeMember({
+        await auth.api.removeMember({
             body: {
                 memberIdOrEmail: input.id,
                 organizationId: input.organizationId,
@@ -243,26 +316,127 @@ const invite = protectedProcedure
         // RBAC Check: Only admins/owners can invite
         await context.orgHelper.ensurePermission({ member: ['create'] })
 
-        // TODO: Implement invite
-        // await auth.api.invi({
-        //     body: {
-        //         email: input.email,
-        //         role: input.role,
-        //         organizationId: input.organizationId,
-        //     },
-        //     headers: context.headers,
-        //     asResponse: false
-        // })
+        const invitation = await auth.api.createInvitation({
+            body: {
+                email: input.email,
+                role: input.role,
+                organizationId: input.organizationId,
+            },
+            headers: context.headers,
+        })
 
-        return { success: true }
+        return invitation
+    })
+
+const listMyInvitations = protectedProcedure
+    .handler(async ({ context }) => {
+        const invitations = await auth.api.listUserInvitations({
+            headers: context.headers,
+        })
+
+        const pendingInvitations = invitations.filter(
+            (invitation: any) => invitation.status === 'pending'
+        )
+
+        const enrichedInvitations = await Promise.all(
+            pendingInvitations.map(async (invitation: any) => {
+                const inviter = invitation.inviterId
+                    ? await context.db
+                        .select({
+                            id: userTable.id,
+                            name: userTable.name,
+                            email: userTable.email,
+                        })
+                        .from(userTable)
+                        .where(eq(userTable.id, invitation.inviterId))
+                        .limit(1)
+                        .then((rows) => rows[0] ?? null)
+                    : null
+
+                return {
+                    ...invitation,
+                    organization: {
+                        id: invitation.organizationId,
+                        name: invitation.organizationName ?? 'Organization',
+                    },
+                    inviter,
+                }
+            })
+        )
+
+        return {
+            invitations: enrichedInvitations,
+            count: enrichedInvitations.length,
+        }
+    })
+
+const acceptInvitation = protectedProcedure
+    .input(
+        z.object({
+            invitationId: z.string(),
+        })
+    )
+    .handler(async ({ input, context }) => {
+        const invitation = await auth.api.acceptInvitation({
+            body: {
+                invitationId: input.invitationId,
+            },
+            headers: context.headers,
+        })
+
+        return invitation
+    })
+
+const rejectInvitation = protectedProcedure
+    .input(
+        z.object({
+            invitationId: z.string(),
+        })
+    )
+    .handler(async ({ input, context }) => {
+        const invitation = await auth.api.rejectInvitation({
+            body: {
+                invitationId: input.invitationId,
+            },
+            headers: context.headers,
+        })
+
+        return invitation
+    })
+
+const cancelInvitation = protectedProcedure
+    .input(
+        z.object({
+            organizationId: z.uuid(),
+            invitationId: z.string(),
+        })
+    )
+    .use(orgMiddleware)
+    .handler(async ({ input, context }) => {
+        // RBAC Check: Only admins/owners can cancel invitations in their org
+        await context.orgHelper.ensurePermission({ member: ['create'] })
+
+        const invitation = await auth.api.cancelInvitation({
+            body: {
+                invitationId: input.invitationId,
+            },
+            headers: context.headers,
+        })
+
+        return invitation
     })
 
 export const membersRouter = {
     listBySpace,
+    listByActiveOrg,
     listByUser,
     getById,
     create,
     updateRole,
     remove,
     invite,
+    listMyInvitations,
+    acceptInvitation,
+    rejectInvitation,
+    cancelInvitation,
 }

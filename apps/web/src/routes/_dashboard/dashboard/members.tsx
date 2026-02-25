@@ -8,34 +8,51 @@ import { InviteMemberDialog, membersColumns } from '@/components/members'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/_dashboard/dashboard/members')({
+  ssr: 'data-only',
   validateSearch: (search: Record<string, unknown>) => ({
     page: Number(search.page) || 1,
     limit: Number(search.limit) || 10,
   }),
+  beforeLoad: async ({ context, search }) => {
+    if (typeof document !== 'undefined') {
+      return
+    }
+    await context.queryClient.ensureQueryData(
+      orpc.members.listByActiveOrg.queryOptions({
+        input: {
+          page: search.page,
+          limit: search.limit,
+        },
+      }),
+    )
+  },
   component: MembersPage,
 })
 
 function MembersPage() {
-  const { data: activeOrg } = authClient.useActiveOrganization()
   const { data: session } = authClient.useSession()
   const { page, limit } = Route.useSearch()
   const navigate = Route.useNavigate()
 
   const { data, isPending } = useQuery(
-    orpc.members.listBySpace.queryOptions({
+    orpc.members.listByActiveOrg.queryOptions({
       input: {
-        organizationId: activeOrg?.id ?? '',
         page,
         limit,
       },
-      enabled: !!activeOrg?.id,
       placeholderData: keepPreviousData,
     }),
   )
 
   // Re-sort within page: owner > admin > member, current user first within same role
   const members = useMemo(() => {
-    const raw = data?.members || []
+    const raw = (data?.members || []).map((item) => ({
+      ...item,
+      user: {
+        ...item.user,
+        image: item.user.image ?? undefined,
+      },
+    }))
     const rolePriority: Record<string, number> = {
       owner: 0,
       admin: 1,

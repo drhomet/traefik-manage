@@ -6,6 +6,7 @@ import { RoleGuard } from '@/components/role-guard'
 import { Separator } from '@/components/ui/separator'
 
 export const Route = createFileRoute('/_dashboard/settings/organization')({
+  ssr: 'data-only',
   component: OrganizationSettingsPage,
 })
 
