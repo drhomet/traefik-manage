@@ -13,9 +13,9 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@orpc/client": "^1.13.4",
-    "@orpc/react": "^1.13.4",
-    "@orpc/server": "^1.13.4",
+    "@orpc/client": "^1.13.6",
+    "@orpc/react": "^1.13.6",
+    "@orpc/server": "^1.13.6",
     "@quiz-hustlers/auth": "workspace:*",
     "@quiz-hustlers/db": "workspace:*",
     "drizzle-orm": "^0.45.1",

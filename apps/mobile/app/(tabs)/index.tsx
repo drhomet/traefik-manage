@@ -1,6 +1,5 @@
 import { ScrollView, View, Text } from 'react-native';
 import { Button, Surface, Spinner } from 'heroui-native';
-import { useConvexAuth } from 'convex/react';
 import { useRouter } from 'expo-router';
 
 import { authClient } from '@/lib/auth-client';
@@ -8,15 +7,15 @@ import { APP_NAME } from '@/constants/App';
 import { TodoList } from '@/components/TodoList';
 
 export default function HomeScreen() {
-  const { isAuthenticated, isLoading } = useConvexAuth();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
+  const isAuthenticated = Boolean(session?.user);
   const router = useRouter();
 
   const handleSignOut = async () => {
     await authClient.signOut();
   };
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <View className="flex-1 items-center justify-center">
         <Spinner size="lg" />

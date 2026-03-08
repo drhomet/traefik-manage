@@ -2,12 +2,14 @@ import { betterAuth } from 'better-auth'
 import { organization, admin as adminPlugin } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { expo } from '@better-auth/expo'
 import { db, member as memberTable, eq } from '@quiz-hustlers/db'
 import { ac, admin, member, owner } from './permissions'
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg' }),
   emailAndPassword: { enabled: true },
+  trustedOrigins: ['mobile://'],
   advanced: {
     database: {
       generateId: 'uuid',
@@ -55,7 +57,7 @@ export const auth = betterAuth({
         member,
       },
     }),
-
+    expo(),
     tanstackStartCookies(), // must be last
   ],
 })

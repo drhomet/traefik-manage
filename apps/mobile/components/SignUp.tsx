@@ -81,7 +81,7 @@ export function SignUp() {
           />
         </TextField>
 
-        <Button onPress={handleSignUp} isDisabled={isLoading} className="mt-1" color="success">
+        <Button onPress={handleSignUp} isDisabled={isLoading} className="mt-1">
           {isLoading ? <Spinner size="sm" color="default" /> : <Text>Sign Up</Text>}
         </Button>
       </View>

@@ -13,6 +13,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.4.18",
     "better-auth": "^1.4.18",
     "@quiz-hustlers/db": "workspace:*"
   },
