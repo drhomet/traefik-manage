@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import { createMiddleware } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { auth } from '@quiz-hustlers/auth/server'
+import { auth } from '@traefik-manage/auth/server'
 
 export const authMiddleware = createMiddleware().server(
     async ({ next }) => {

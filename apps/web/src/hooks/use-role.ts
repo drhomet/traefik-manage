@@ -1,4 +1,4 @@
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 
 export type Role = 'owner' | 'admin' | 'member'
 

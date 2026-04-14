@@ -1,4 +1,4 @@
-import { auth } from '@quiz-hustlers/auth/server'
+import { auth } from '@traefik-manage/auth/server'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/api/auth/$')({

@@ -1,4 +1,4 @@
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 import { MoreHorizontal, Trash2, UserCog } from 'lucide-react'
 import { useState } from 'react'
 

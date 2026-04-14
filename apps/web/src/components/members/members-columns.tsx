@@ -1,6 +1,6 @@
 import { ColumnDef } from '@tanstack/react-table'
 import { format } from 'date-fns'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { MemberActions, type Member } from './member-actions'

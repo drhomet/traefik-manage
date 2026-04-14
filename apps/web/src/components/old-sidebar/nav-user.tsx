@@ -24,7 +24,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar-old'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 import { useNavigate } from '@tanstack/react-router'
 
 export function NavUser() {

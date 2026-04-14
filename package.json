@@ -1,6 +1,7 @@
 {
-  "name": "quiz-hustlers",
+  "name": "traefik-manage",
   "private": true,
+  "packageManager": "bun@1.3.9",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -9,8 +10,8 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
-    "dev:payload": "turbo dev --filter=@quiz-hustlers/payload",
-    "dev:web": "turbo dev --filter=@quiz-hustlers/web",
+    "dev:payload": "turbo dev --filter=@traefik-manage/payload",
+    "dev:web": "turbo dev --filter=@traefik-manage/web",
     "seed": "bun run scripts/seed.ts",
     "seed:clean": "bun run scripts/seed.ts --clean"
   },

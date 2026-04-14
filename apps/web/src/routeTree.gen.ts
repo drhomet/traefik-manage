@@ -24,12 +24,14 @@ import { Route as OldDashboardAdminUsersRouteImport } from './routes/old-dashboa
 import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc.$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/_dashboard/settings/organization'
-import { Route as DashboardDashboardPlaybooksRouteImport } from './routes/_dashboard/dashboard/playbooks'
+import { Route as DashboardSettingsConnectionRouteImport } from './routes/_dashboard/settings/connection'
+import { Route as DashboardDashboardServicesRouteImport } from './routes/_dashboard/dashboard/services'
+import { Route as DashboardDashboardRoutersRouteImport } from './routes/_dashboard/dashboard/routers'
+import { Route as DashboardDashboardMiddlewaresRouteImport } from './routes/_dashboard/dashboard/middlewares'
 import { Route as DashboardDashboardMembersRouteImport } from './routes/_dashboard/dashboard/members'
 import { Route as DashboardDashboardInvitationsRouteImport } from './routes/_dashboard/dashboard/invitations'
 import { Route as DashboardDashboardAccountRouteImport } from './routes/_dashboard/dashboard/account'
 import { Route as OldDashboardAdminSpacesIndexRouteImport } from './routes/old-dashboard/admin/spaces/index'
-import { Route as DashboardDashboardPlaybookCreateRouteImport } from './routes/_dashboard/dashboard/playbook.create'
 import { Route as OldDashboardAdminSpacesSpaceIdMembersRouteImport } from './routes/old-dashboard/admin/spaces/$spaceId/members'
 
 const OldDashboardRouteRoute = OldDashboardRouteRouteImport.update({
@@ -107,10 +109,28 @@ const DashboardSettingsOrganizationRoute =
     path: '/settings/organization',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
-const DashboardDashboardPlaybooksRoute =
-  DashboardDashboardPlaybooksRouteImport.update({
-    id: '/dashboard/playbooks',
-    path: '/dashboard/playbooks',
+const DashboardSettingsConnectionRoute =
+  DashboardSettingsConnectionRouteImport.update({
+    id: '/settings/connection',
+    path: '/settings/connection',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardDashboardServicesRoute =
+  DashboardDashboardServicesRouteImport.update({
+    id: '/dashboard/services',
+    path: '/dashboard/services',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardDashboardRoutersRoute =
+  DashboardDashboardRoutersRouteImport.update({
+    id: '/dashboard/routers',
+    path: '/dashboard/routers',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardDashboardMiddlewaresRoute =
+  DashboardDashboardMiddlewaresRouteImport.update({
+    id: '/dashboard/middlewares',
+    path: '/dashboard/middlewares',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
 const DashboardDashboardMembersRoute =
@@ -137,12 +157,6 @@ const OldDashboardAdminSpacesIndexRoute =
     path: '/spaces/',
     getParentRoute: () => OldDashboardAdminRoute,
   } as any)
-const DashboardDashboardPlaybookCreateRoute =
-  DashboardDashboardPlaybookCreateRouteImport.update({
-    id: '/dashboard/playbook/create',
-    path: '/dashboard/playbook/create',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
 const OldDashboardAdminSpacesSpaceIdMembersRoute =
   OldDashboardAdminSpacesSpaceIdMembersRouteImport.update({
     id: '/spaces/$spaceId/members',
@@ -162,13 +176,15 @@ export interface FileRoutesByFullPath {
   '/dashboard/account': typeof DashboardDashboardAccountRoute
   '/dashboard/invitations': typeof DashboardDashboardInvitationsRoute
   '/dashboard/members': typeof DashboardDashboardMembersRoute
-  '/dashboard/playbooks': typeof DashboardDashboardPlaybooksRoute
+  '/dashboard/middlewares': typeof DashboardDashboardMiddlewaresRoute
+  '/dashboard/routers': typeof DashboardDashboardRoutersRoute
+  '/dashboard/services': typeof DashboardDashboardServicesRoute
+  '/settings/connection': typeof DashboardSettingsConnectionRoute
   '/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/old-dashboard/admin/users': typeof OldDashboardAdminUsersRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
-  '/dashboard/playbook/create': typeof DashboardDashboardPlaybookCreateRoute
   '/old-dashboard/admin/spaces/': typeof OldDashboardAdminSpacesIndexRoute
   '/old-dashboard/admin/spaces/$spaceId/members': typeof OldDashboardAdminSpacesSpaceIdMembersRoute
 }
@@ -183,13 +199,15 @@ export interface FileRoutesByTo {
   '/dashboard/account': typeof DashboardDashboardAccountRoute
   '/dashboard/invitations': typeof DashboardDashboardInvitationsRoute
   '/dashboard/members': typeof DashboardDashboardMembersRoute
-  '/dashboard/playbooks': typeof DashboardDashboardPlaybooksRoute
+  '/dashboard/middlewares': typeof DashboardDashboardMiddlewaresRoute
+  '/dashboard/routers': typeof DashboardDashboardRoutersRoute
+  '/dashboard/services': typeof DashboardDashboardServicesRoute
+  '/settings/connection': typeof DashboardSettingsConnectionRoute
   '/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/old-dashboard/admin/users': typeof OldDashboardAdminUsersRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
-  '/dashboard/playbook/create': typeof DashboardDashboardPlaybookCreateRoute
   '/old-dashboard/admin/spaces': typeof OldDashboardAdminSpacesIndexRoute
   '/old-dashboard/admin/spaces/$spaceId/members': typeof OldDashboardAdminSpacesSpaceIdMembersRoute
 }
@@ -208,13 +226,15 @@ export interface FileRoutesById {
   '/_dashboard/dashboard/account': typeof DashboardDashboardAccountRoute
   '/_dashboard/dashboard/invitations': typeof DashboardDashboardInvitationsRoute
   '/_dashboard/dashboard/members': typeof DashboardDashboardMembersRoute
-  '/_dashboard/dashboard/playbooks': typeof DashboardDashboardPlaybooksRoute
+  '/_dashboard/dashboard/middlewares': typeof DashboardDashboardMiddlewaresRoute
+  '/_dashboard/dashboard/routers': typeof DashboardDashboardRoutersRoute
+  '/_dashboard/dashboard/services': typeof DashboardDashboardServicesRoute
+  '/_dashboard/settings/connection': typeof DashboardSettingsConnectionRoute
   '/_dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/old-dashboard/admin/users': typeof OldDashboardAdminUsersRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
-  '/_dashboard/dashboard/playbook/create': typeof DashboardDashboardPlaybookCreateRoute
   '/old-dashboard/admin/spaces/': typeof OldDashboardAdminSpacesIndexRoute
   '/old-dashboard/admin/spaces/$spaceId/members': typeof OldDashboardAdminSpacesSpaceIdMembersRoute
 }
@@ -232,13 +252,15 @@ export interface FileRouteTypes {
     | '/dashboard/account'
     | '/dashboard/invitations'
     | '/dashboard/members'
-    | '/dashboard/playbooks'
+    | '/dashboard/middlewares'
+    | '/dashboard/routers'
+    | '/dashboard/services'
+    | '/settings/connection'
     | '/settings/organization'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/old-dashboard/admin/users'
     | '/dashboard/'
-    | '/dashboard/playbook/create'
     | '/old-dashboard/admin/spaces/'
     | '/old-dashboard/admin/spaces/$spaceId/members'
   fileRoutesByTo: FileRoutesByTo
@@ -253,13 +275,15 @@ export interface FileRouteTypes {
     | '/dashboard/account'
     | '/dashboard/invitations'
     | '/dashboard/members'
-    | '/dashboard/playbooks'
+    | '/dashboard/middlewares'
+    | '/dashboard/routers'
+    | '/dashboard/services'
+    | '/settings/connection'
     | '/settings/organization'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/old-dashboard/admin/users'
     | '/dashboard'
-    | '/dashboard/playbook/create'
     | '/old-dashboard/admin/spaces'
     | '/old-dashboard/admin/spaces/$spaceId/members'
   id:
@@ -277,13 +301,15 @@ export interface FileRouteTypes {
     | '/_dashboard/dashboard/account'
     | '/_dashboard/dashboard/invitations'
     | '/_dashboard/dashboard/members'
-    | '/_dashboard/dashboard/playbooks'
+    | '/_dashboard/dashboard/middlewares'
+    | '/_dashboard/dashboard/routers'
+    | '/_dashboard/dashboard/services'
+    | '/_dashboard/settings/connection'
     | '/_dashboard/settings/organization'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/old-dashboard/admin/users'
     | '/_dashboard/dashboard/'
-    | '/_dashboard/dashboard/playbook/create'
     | '/old-dashboard/admin/spaces/'
     | '/old-dashboard/admin/spaces/$spaceId/members'
   fileRoutesById: FileRoutesById
@@ -405,11 +431,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsOrganizationRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/_dashboard/dashboard/playbooks': {
-      id: '/_dashboard/dashboard/playbooks'
-      path: '/dashboard/playbooks'
-      fullPath: '/dashboard/playbooks'
-      preLoaderRoute: typeof DashboardDashboardPlaybooksRouteImport
+    '/_dashboard/settings/connection': {
+      id: '/_dashboard/settings/connection'
+      path: '/settings/connection'
+      fullPath: '/settings/connection'
+      preLoaderRoute: typeof DashboardSettingsConnectionRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/dashboard/services': {
+      id: '/_dashboard/dashboard/services'
+      path: '/dashboard/services'
+      fullPath: '/dashboard/services'
+      preLoaderRoute: typeof DashboardDashboardServicesRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/dashboard/routers': {
+      id: '/_dashboard/dashboard/routers'
+      path: '/dashboard/routers'
+      fullPath: '/dashboard/routers'
+      preLoaderRoute: typeof DashboardDashboardRoutersRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/dashboard/middlewares': {
+      id: '/_dashboard/dashboard/middlewares'
+      path: '/dashboard/middlewares'
+      fullPath: '/dashboard/middlewares'
+      preLoaderRoute: typeof DashboardDashboardMiddlewaresRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/_dashboard/dashboard/members': {
@@ -440,13 +487,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OldDashboardAdminSpacesIndexRouteImport
       parentRoute: typeof OldDashboardAdminRoute
     }
-    '/_dashboard/dashboard/playbook/create': {
-      id: '/_dashboard/dashboard/playbook/create'
-      path: '/dashboard/playbook/create'
-      fullPath: '/dashboard/playbook/create'
-      preLoaderRoute: typeof DashboardDashboardPlaybookCreateRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
     '/old-dashboard/admin/spaces/$spaceId/members': {
       id: '/old-dashboard/admin/spaces/$spaceId/members'
       path: '/spaces/$spaceId/members'
@@ -461,20 +501,24 @@ interface DashboardRouteRouteChildren {
   DashboardDashboardAccountRoute: typeof DashboardDashboardAccountRoute
   DashboardDashboardInvitationsRoute: typeof DashboardDashboardInvitationsRoute
   DashboardDashboardMembersRoute: typeof DashboardDashboardMembersRoute
-  DashboardDashboardPlaybooksRoute: typeof DashboardDashboardPlaybooksRoute
+  DashboardDashboardMiddlewaresRoute: typeof DashboardDashboardMiddlewaresRoute
+  DashboardDashboardRoutersRoute: typeof DashboardDashboardRoutersRoute
+  DashboardDashboardServicesRoute: typeof DashboardDashboardServicesRoute
+  DashboardSettingsConnectionRoute: typeof DashboardSettingsConnectionRoute
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
   DashboardDashboardIndexRoute: typeof DashboardDashboardIndexRoute
-  DashboardDashboardPlaybookCreateRoute: typeof DashboardDashboardPlaybookCreateRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardDashboardAccountRoute: DashboardDashboardAccountRoute,
   DashboardDashboardInvitationsRoute: DashboardDashboardInvitationsRoute,
   DashboardDashboardMembersRoute: DashboardDashboardMembersRoute,
-  DashboardDashboardPlaybooksRoute: DashboardDashboardPlaybooksRoute,
+  DashboardDashboardMiddlewaresRoute: DashboardDashboardMiddlewaresRoute,
+  DashboardDashboardRoutersRoute: DashboardDashboardRoutersRoute,
+  DashboardDashboardServicesRoute: DashboardDashboardServicesRoute,
+  DashboardSettingsConnectionRoute: DashboardSettingsConnectionRoute,
   DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,
   DashboardDashboardIndexRoute: DashboardDashboardIndexRoute,
-  DashboardDashboardPlaybookCreateRoute: DashboardDashboardPlaybookCreateRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 import { OrganizationGeneralForm } from '@/components/organization/organization-general-form'
 import { DeleteOrganizationCard } from '@/components/organization/delete-organization-card'
 import { RoleGuard } from '@/components/role-guard'

@@ -1,5 +1,5 @@
 {
-  "name": "@quiz-hustlers/db",
+  "name": "@traefik-manage/db",
   "private": true,
   "type": "module",
   "exports": {
@@ -16,12 +16,14 @@
     "db:generate-auth": "bunx @better-auth/cli generate --config ../auth/src/server.ts --output ./src/schema/auth.ts -y"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "dotenv": "^17.2.3",
     "drizzle-kit": "^0.31.8",
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.1",
-    "postgres": "^3.4.8"
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.1"
   }
 }

@@ -2,13 +2,17 @@
 
 import * as React from 'react'
 import {
-  BookOpen,
   LayoutDashboard,
   HelpCircle,
   Mail,
   Search,
   Settings2,
   Users,
+  Network,
+  Route,
+  Server,
+  Shield,
+  Plug,
 } from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
@@ -34,9 +38,19 @@ const data = {
   // },
   navMain: [
     {
-      title: 'Dashboard',
-      url: '/dashboard',
-      icon: LayoutDashboard,
+      title: 'Routers',
+      url: '/dashboard/routers',
+      icon: Route,
+    },
+    {
+      title: 'Services',
+      url: '/dashboard/services',
+      icon: Server,
+    },
+    {
+      title: 'Middlewares',
+      url: '/dashboard/middlewares',
+      icon: Shield,
     },
     // {
     //   title: 'Lifecycle',
@@ -67,11 +81,6 @@ const data = {
       title: 'Invitations',
       url: '/dashboard/invitations',
       icon: Mail,
-    },
-    {
-      title: 'Playbooks',
-      url: '/dashboard/playbooks',
-      icon: BookOpen,
     },
   ],
   // navClouds: [
@@ -129,6 +138,11 @@ const data = {
       icon: HelpCircle,
     },
     {
+      title: 'Connection',
+      url: '/settings/connection',
+      icon: Plug,
+    },
+    {
       title: 'Settings',
       url: '/settings/organization',
       icon: Settings2,
@@ -158,7 +172,7 @@ const data = {
   ],
 }
 
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (

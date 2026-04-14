@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { useState } from 'react'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 
 import { orpc } from '@/lib/orpc'
 import { Badge } from '@/components/ui/badge'

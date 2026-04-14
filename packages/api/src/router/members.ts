@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { protectedProcedure, orgMiddleware } from '../orpc'
-import { member as memberTable, user as userTable, eq, asc, count, sql } from '@quiz-hustlers/db'
-import { auth } from '@quiz-hustlers/auth/server'
+import { member as memberTable, user as userTable, eq, asc, count, sql } from '@traefik-manage/db'
+import { auth } from '@traefik-manage/auth/server'
 import { ORPCError } from '@orpc/server'
 
 // List members for a space with pagination

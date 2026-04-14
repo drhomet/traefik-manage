@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 import { orpc } from '@/lib/orpc'
 import { DataTable } from '@/components/new-data-table/data-table'
 import { Card, CardContent } from '@/components/ui/card'

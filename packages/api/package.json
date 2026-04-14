@@ -1,5 +1,5 @@
 {
-  "name": "@quiz-hustlers/api",
+  "name": "@traefik-manage/api",
   "private": true,
   "type": "module",
   "exports": {
@@ -16,8 +16,9 @@
     "@orpc/client": "^1.13.6",
     "@orpc/react": "^1.13.6",
     "@orpc/server": "^1.13.6",
-    "@quiz-hustlers/auth": "workspace:*",
-    "@quiz-hustlers/db": "workspace:*",
+    "@traefik-manage/auth": "workspace:*",
+    "@traefik-manage/db": "workspace:*",
+    "@traefik-manage/traefik": "workspace:*",
     "drizzle-orm": "^0.45.1",
     "zod": "^4.3.6"
   }

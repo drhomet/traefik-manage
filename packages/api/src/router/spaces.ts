@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { protectedProcedure, orgMiddleware } from '../orpc'
-import { space, member, user, eq, like, desc, asc, count } from '@quiz-hustlers/db'
-import { auth } from '@quiz-hustlers/auth/server'
+import { space, member, user, eq, like, desc, asc, count } from '@traefik-manage/db'
+import { auth } from '@traefik-manage/auth/server'
 
 // List spaces with pagination and search
 const list = protectedProcedure

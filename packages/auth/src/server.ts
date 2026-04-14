@@ -3,11 +3,11 @@ import { organization, admin as adminPlugin } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { expo } from '@better-auth/expo'
-import { db, member as memberTable, eq } from '@quiz-hustlers/db'
+import { db, member as memberTable, eq } from '@traefik-manage/db'
 import { ac, admin, member, owner } from './permissions'
 
 export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: 'pg' }),
+  database: drizzleAdapter(db, { provider: 'sqlite' }),
   emailAndPassword: { enabled: true },
   trustedOrigins: ['mobile://'],
   advanced: {

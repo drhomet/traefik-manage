@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { protectedProcedure } from '../orpc'
 
-import { auth } from '@quiz-hustlers/auth/server'
+import { auth } from '@traefik-manage/auth/server'
 
 // List users with pagination and search
 const list = protectedProcedure

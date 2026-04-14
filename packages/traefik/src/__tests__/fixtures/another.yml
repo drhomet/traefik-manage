@@ -1,0 +1,15 @@
+http:
+  routers:
+    blog:
+      rule: "Host(`blog.example.com`)"
+      entryPoints:
+        - websecure
+      service: blog
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    blog:
+      loadBalancer:
+        servers:
+          - url: "http://ghost:2368"

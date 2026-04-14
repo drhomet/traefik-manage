@@ -1,5 +1,5 @@
 {
-  "name": "@quiz-hustlers/web",
+  "name": "@traefik-manage/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,8 +25,8 @@
     "@orpc/react": "^1.13.6",
     "@orpc/server": "^1.13.6",
     "@orpc/tanstack-query": "^1.13.6",
-    "@quiz-hustlers/api": "workspace:*",
-    "@quiz-hustlers/auth": "workspace:*",
+    "@traefik-manage/api": "workspace:*",
+    "@traefik-manage/auth": "workspace:*",
     "@tailwindcss/vite": "^4.0.6",
     "@tanstack/react-devtools": "^0.7.0",
     "@tanstack/react-form": "^1.28.0",

@@ -1,5 +1,5 @@
 {
-  "name": "@quiz-hustlers/mobile",
+  "name": "@traefik-manage/mobile",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
@@ -15,7 +15,7 @@
     "@gorhom/bottom-sheet": "^5",
     "@orpc/client": "^1.13.6",
     "@orpc/react": "^1.13.6",
-    "@quiz-hustlers/api": "workspace:*",
+    "@traefik-manage/api": "workspace:*",
     "@react-navigation/drawer": "^7.5.0",
     "@react-navigation/native": "^7.1.8",
     "@tanstack/react-query": "^5.73.0",

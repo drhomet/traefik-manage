@@ -1,8 +1,8 @@
 import { os } from '@orpc/server'
 import { ORPCError } from '@orpc/server'
-import { db } from '@quiz-hustlers/db'
-import { auth } from '@quiz-hustlers/auth/server'
-import type { Permission } from '@quiz-hustlers/auth/permissions'
+import { db } from '@traefik-manage/db'
+import { auth } from '@traefik-manage/auth/server'
+import type { Permission } from '@traefik-manage/auth/permissions'
 import { z } from 'zod'
 
 type OrpcContext = {

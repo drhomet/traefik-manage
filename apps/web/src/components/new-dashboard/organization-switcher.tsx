@@ -20,7 +20,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { useNavigate } from '@tanstack/react-router'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 
 export function OrganizationSwitcher() {
   const { isMobile } = useSidebar()

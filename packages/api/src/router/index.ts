@@ -1,13 +1,15 @@
 import { usersRouter } from './users'
 import { spacesRouter } from './spaces'
 import { membersRouter } from './members'
-import { playbooksRouter } from './playbooks'
+import { connectionRouter } from './connection'
+import { traefikRouter } from './traefik'
 
 export const adminRouter = {
     users: usersRouter,
     spaces: spacesRouter,
     members: membersRouter,
-    playbooks: playbooksRouter,
+    connection: connectionRouter,
+    traefik: traefikRouter,
 }
 
 export type AdminRouter = typeof adminRouter

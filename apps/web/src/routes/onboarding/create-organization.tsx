@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
 
 import { toast } from 'sonner'
-import { authClient } from '@quiz-hustlers/auth/client'
+import { authClient } from '@traefik-manage/auth/client'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'

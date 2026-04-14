@@ -5,7 +5,7 @@ import { RPCLink } from '@orpc/client/fetch'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { createTanstackQueryUtils } from '@orpc/tanstack-query'
-import { adminRouter, type AdminRouter } from '@quiz-hustlers/api'
+import { adminRouter, type AdminRouter } from '@traefik-manage/api'
 
 // Create isomorphic client that works on both server and client
 const getAdminClient = createIsomorphicFn()
