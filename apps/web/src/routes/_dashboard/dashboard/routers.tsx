@@ -21,14 +21,23 @@ export const Route = createFileRoute('/_dashboard/dashboard/routers')({
   component: RoutersPage,
 })
 
-function SourceBadge({ source }: { source: string }) {
+function SourceBadge({ source, sourceFile }: { source: string; sourceFile?: string }) {
   const variants: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
     api: 'default',
     file: 'secondary',
     docker: 'outline',
     daemon: 'outline',
   }
-  return <Badge variant={variants[source] ?? 'secondary'}>{source}</Badge>
+  return (
+    <div className="flex flex-col gap-0.5">
+      <Badge variant={variants[source] ?? 'secondary'}>{source}</Badge>
+      {sourceFile && (
+        <span className="text-[10px] text-muted-foreground truncate max-w-[120px]" title={sourceFile}>
+          {sourceFile.split('/').pop()}
+        </span>
+      )}
+    </div>
+  )
 }
 
 function RoutersPage() {
@@ -113,7 +122,7 @@ function RoutersPage() {
                       {router.name}
                     </TableCell>
                     <TableCell>
-                      <SourceBadge source={router.source} />
+                      <SourceBadge source={router.source} sourceFile={router.sourceFile} />
                     </TableCell>
                     <TableCell className="font-mono text-xs max-w-xs truncate">
                       {router.rule}
