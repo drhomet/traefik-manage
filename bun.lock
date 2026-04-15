@@ -8,6 +8,15 @@
         "turbo": "^2",
       },
     },
+    "apps/daemon": {
+      "name": "@traefik-manage/daemon",
+      "dependencies": {
+        "@traefik-manage/docker": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^5.7.2",
+      },
+    },
     "apps/mobile": {
       "name": "@traefik-manage/mobile",
       "version": "1.0.0",
@@ -1062,6 +1071,8 @@
     "@traefik-manage/api": ["@traefik-manage/api@workspace:packages/api"],
 
     "@traefik-manage/auth": ["@traefik-manage/auth@workspace:packages/auth"],
+
+    "@traefik-manage/daemon": ["@traefik-manage/daemon@workspace:apps/daemon"],
 
     "@traefik-manage/db": ["@traefik-manage/db@workspace:packages/db"],
 

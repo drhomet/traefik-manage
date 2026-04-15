@@ -11,10 +11,10 @@ import { getTraefikContainers } from '@traefik-manage/docker'
 import type { TraefikContainer } from '@traefik-manage/docker'
 
 // ---------------------------------------------------------------------------
-// Docker → unified type converters
+// Docker → unified type converters (used for both local Docker + daemon)
 // ---------------------------------------------------------------------------
 
-function dockerContainersToRouters(containers: TraefikContainer[]): Router[] {
+function containersToRouters(containers: TraefikContainer[], source: 'docker' | 'daemon', label: string): Router[] {
   return containers.flatMap((c) =>
     c.config.routers.map((r) => ({
       name: r.name,
@@ -24,31 +24,31 @@ function dockerContainersToRouters(containers: TraefikContainer[]): Router[] {
       middlewares: r.middlewares,
       tls: r.tls,
       certResolver: r.certResolver,
-      source: 'docker' as const,
-      sourceFile: c.name, // container name as sourceFile for display
+      source,
+      sourceFile: `${label}/${c.name}`,
     })),
   )
 }
 
-function dockerContainersToServices(containers: TraefikContainer[]): Service[] {
+function containersToServices(containers: TraefikContainer[], source: 'docker' | 'daemon', label: string): Service[] {
   return containers.flatMap((c) =>
     c.config.services.map((s) => ({
       name: s.name,
       loadBalancerUrls: s.loadBalancerUrl ? [s.loadBalancerUrl] : [],
-      source: 'docker' as const,
-      sourceFile: c.name,
+      source,
+      sourceFile: `${label}/${c.name}`,
     })),
   )
 }
 
-function dockerContainersToMiddlewares(containers: TraefikContainer[]): Middleware[] {
+function containersToMiddlewares(containers: TraefikContainer[], source: 'docker' | 'daemon', label: string): Middleware[] {
   return containers.flatMap((c) =>
     c.config.middlewares.map((m) => ({
       name: m.name,
       type: m.type,
       config: m.config,
-      source: 'docker' as const,
-      sourceFile: c.name,
+      source,
+      sourceFile: `${label}/${c.name}`,
     })),
   )
 }
@@ -57,11 +57,14 @@ function dockerContainersToMiddlewares(containers: TraefikContainer[]): Middlewa
 // Shared helper: fetch all sources for an org
 // ---------------------------------------------------------------------------
 
-async function fetchAllSources(settings: {
-  traefikApiUrl: string | null
-  configDirPath: string | null
-}) {
-  const sources: { routers: Router[]; services: Service[]; middlewares: Middleware[] }[] = []
+type SourceGroup = { routers: Router[]; services: Service[]; middlewares: Middleware[] }
+
+async function fetchAllSources(
+  db: any,
+  organizationId: string,
+  settings: { traefikApiUrl: string | null; configDirPath: string | null },
+) {
+  const sources: SourceGroup[] = []
   const warnings: string[] = []
 
   // 1. Traefik API source
@@ -103,13 +106,39 @@ async function fetchAllSources(settings: {
     const containers = await getTraefikContainers()
     if (containers.length > 0) {
       sources.push({
-        routers: dockerContainersToRouters(containers),
-        services: dockerContainersToServices(containers),
-        middlewares: dockerContainersToMiddlewares(containers),
+        routers: containersToRouters(containers, 'docker', 'local'),
+        services: containersToServices(containers, 'docker', 'local'),
+        middlewares: containersToMiddlewares(containers, 'docker', 'local'),
       })
     }
   } catch {
-    // Docker socket unavailable — silently skip, not an error for most setups
+    // Docker socket unavailable — silently skip
+  }
+
+  // 4. Daemon cached state (#11)
+  try {
+    const daemons = await db.query.daemonHost.findMany({
+      where: (fields: any, ops: any) => ops.eq(fields.organizationId, organizationId),
+      with: { cachedState: true },
+    })
+
+    for (const daemon of daemons) {
+      if (!daemon.cachedState?.containersJson) continue
+      try {
+        const containers: TraefikContainer[] = JSON.parse(daemon.cachedState.containersJson)
+        if (containers.length > 0) {
+          sources.push({
+            routers: containersToRouters(containers, 'daemon', daemon.name),
+            services: containersToServices(containers, 'daemon', daemon.name),
+            middlewares: containersToMiddlewares(containers, 'daemon', daemon.name),
+          })
+        }
+      } catch {
+        // Invalid JSON in cache — skip
+      }
+    }
+  } catch {
+    // Table might not exist yet — skip
   }
 
   const merged = mergeConfigs(sources)
@@ -126,11 +155,16 @@ export const traefikRouter = {
       where: (fields, ops) => ops.eq(fields.organizationId, input.organizationId),
     })
 
-    if (!settings?.traefikApiUrl && !settings?.configDirPath) {
-      return { routers: [], error: 'No Traefik API URL configured' }
+    const { merged, warnings } = await fetchAllSources(
+      context.db,
+      input.organizationId,
+      settings ?? { traefikApiUrl: null, configDirPath: null },
+    )
+
+    if (merged.routers.length === 0 && !settings?.traefikApiUrl && !settings?.configDirPath) {
+      return { routers: [], error: 'No Traefik API URL or config directory configured' }
     }
 
-    const { merged, warnings } = await fetchAllSources(settings)
     return {
       routers: merged.routers,
       error: warnings.length > 0 ? warnings.join('; ') : null,
@@ -142,11 +176,16 @@ export const traefikRouter = {
       where: (fields, ops) => ops.eq(fields.organizationId, input.organizationId),
     })
 
-    if (!settings?.traefikApiUrl && !settings?.configDirPath) {
-      return { services: [], error: 'No Traefik API URL configured' }
+    const { merged, warnings } = await fetchAllSources(
+      context.db,
+      input.organizationId,
+      settings ?? { traefikApiUrl: null, configDirPath: null },
+    )
+
+    if (merged.services.length === 0 && !settings?.traefikApiUrl && !settings?.configDirPath) {
+      return { services: [], error: 'No Traefik API URL or config directory configured' }
     }
 
-    const { merged, warnings } = await fetchAllSources(settings)
     return {
       services: merged.services,
       error: warnings.length > 0 ? warnings.join('; ') : null,
@@ -158,14 +197,46 @@ export const traefikRouter = {
       where: (fields, ops) => ops.eq(fields.organizationId, input.organizationId),
     })
 
-    if (!settings?.traefikApiUrl && !settings?.configDirPath) {
-      return { middlewares: [], error: 'No Traefik API URL configured' }
+    const { merged, warnings } = await fetchAllSources(
+      context.db,
+      input.organizationId,
+      settings ?? { traefikApiUrl: null, configDirPath: null },
+    )
+
+    if (merged.middlewares.length === 0 && !settings?.traefikApiUrl && !settings?.configDirPath) {
+      return { middlewares: [], error: 'No Traefik API URL or config directory configured' }
     }
 
-    const { merged, warnings } = await fetchAllSources(settings)
     return {
       middlewares: merged.middlewares,
       error: warnings.length > 0 ? warnings.join('; ') : null,
+    }
+  }),
+
+  /** Summary counts for the dashboard cards (#12) */
+  summary: orgProcedure.handler(async ({ context, input }) => {
+    const settings = await context.db.query.connectionSettings.findFirst({
+      where: (fields, ops) => ops.eq(fields.organizationId, input.organizationId),
+    })
+
+    const { merged } = await fetchAllSources(
+      context.db,
+      input.organizationId,
+      settings ?? { traefikApiUrl: null, configDirPath: null },
+    )
+
+    const countBySource = (items: { source: string }[]) => {
+      const counts: Record<string, number> = {}
+      for (const item of items) {
+        counts[item.source] = (counts[item.source] ?? 0) + 1
+      }
+      return counts
+    }
+
+    return {
+      routers: { total: merged.routers.length, bySource: countBySource(merged.routers) },
+      services: { total: merged.services.length, bySource: countBySource(merged.services) },
+      middlewares: { total: merged.middlewares.length, bySource: countBySource(merged.middlewares) },
     }
   }),
 }

@@ -1,0 +1,54 @@
+http:
+  routers:
+    blog-router:
+      rule: "Host(`blog.example.com`)"
+      entryPoints:
+        - websecure
+      service: blog-service
+      middlewares:
+        - blog-ratelimit
+      tls:
+        certResolver: letsencrypt
+
+    api-router:
+      rule: "Host(`api.example.com`) && PathPrefix(`/v1`)"
+      entryPoints:
+        - websecure
+      service: api-service
+      middlewares:
+        - api-auth
+        - api-cors
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    blog-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.1.10:3000"
+          - url: "http://10.0.1.11:3000"
+
+    api-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.2.10:8080"
+
+  middlewares:
+    blog-ratelimit:
+      rateLimit:
+        average: 100
+        burst: 50
+
+    api-auth:
+      forwardAuth:
+        address: "http://auth-service:4181"
+        trustForwardHeader: true
+
+    api-cors:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        accessControlAllowOriginList:
+          - "https://app.example.com"

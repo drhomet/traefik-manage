@@ -84,9 +84,46 @@ const listDaemons = orgProcedure
     }))
   })
 
+const registerDaemon = protectedProcedure
+  .input(z.object({
+    organizationId: z.string(),
+    name: z.string().min(1),
+    hostUrl: z.string().min(1),
+  }))
+  .use(orgMiddleware)
+  .handler(async ({ context, input }) => {
+    await context.orgHelper.ensurePermission({ config: ['read'] })
+
+    const [inserted] = await context.db.insert(daemonHost).values({
+      organizationId: input.organizationId,
+      name: input.name,
+      hostUrl: input.hostUrl,
+    }).returning()
+
+    return { daemon: inserted }
+  })
+
+const deleteDaemon = protectedProcedure
+  .input(z.object({
+    organizationId: z.string(),
+    daemonId: z.string(),
+  }))
+  .use(orgMiddleware)
+  .handler(async ({ context, input }) => {
+    await context.orgHelper.ensurePermission({ config: ['read'] })
+
+    await context.db
+      .delete(daemonHost)
+      .where(eq(daemonHost.id, input.daemonId))
+
+    return { success: true }
+  })
+
 export const connectionRouter = {
   getSettings,
   updateSettings,
   testConnection,
   listDaemons,
+  registerDaemon,
+  deleteDaemon,
 }

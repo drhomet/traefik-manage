@@ -15,6 +15,13 @@ import {
 } from '@/components/ui/table'
 import { Card, CardContent } from '@/components/ui/card'
 import { Search, Loader2, AlertCircle } from 'lucide-react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 export const Route = createFileRoute('/_dashboard/dashboard/services')({
   ssr: 'data-only',
@@ -43,6 +50,7 @@ function SourceBadge({ source, sourceFile }: { source: string; sourceFile?: stri
 function ServicesPage() {
   const { data: activeOrg } = authClient.useActiveOrganization()
   const [search, setSearch] = useState('')
+  const [sourceFilter, setSourceFilter] = useState<string>('all')
 
   const { data, isPending } = useQuery(
     orpc.traefik.services.queryOptions({
@@ -52,6 +60,7 @@ function ServicesPage() {
   )
 
   const services = (data?.services ?? []).filter((s) => {
+    if (sourceFilter !== 'all' && s.source !== sourceFilter) return false
     if (!search) return true
     const q = search.toLowerCase()
     return (
@@ -59,6 +68,8 @@ function ServicesPage() {
       s.loadBalancerUrls.some((url) => url.toLowerCase().includes(q))
     )
   })
+
+  const availableSources = [...new Set((data?.services ?? []).map((s) => s.source))]
 
   return (
     <div className="p-6 space-y-4">
@@ -69,14 +80,29 @@ function ServicesPage() {
             Backend services registered in your Traefik instance.
           </p>
         </div>
-        <div className="relative w-72">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search services..."
-            className="pl-8"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="flex items-center gap-2">
+          {availableSources.length > 1 && (
+            <Select value={sourceFilter} onValueChange={setSourceFilter}>
+              <SelectTrigger className="w-[120px]">
+                <SelectValue placeholder="Source" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All sources</SelectItem>
+                {availableSources.map((s) => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <div className="relative w-72">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search services..."
+              className="pl-8"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
         </div>
       </div>
 

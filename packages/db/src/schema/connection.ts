@@ -40,12 +40,30 @@ export const daemonHost = sqliteTable(
       .notNull()
       .references(() => space.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    apiKey: text("api_key").notNull().$defaultFn(() => crypto.randomUUID()),
     hostUrl: text("host_url").notNull(),
     lastSeenAt: timestamp("last_seen_at"),
     createdAt: timestampNow("created_at").notNull(),
   },
   (table) => [
     index("daemon_host_org_idx").on(table.organizationId),
+  ],
+);
+
+/** Cached container state reported by a daemon */
+export const daemonCachedState = sqliteTable(
+  "daemon_cached_state",
+  {
+    id: id(),
+    daemonHostId: text("daemon_host_id")
+      .notNull()
+      .references(() => daemonHost.id, { onDelete: "cascade" })
+      .unique(),
+    containersJson: text("containers_json").notNull(), // JSON string of TraefikContainer[]
+    lastReportedAt: timestampNow("last_reported_at").notNull(),
+  },
+  (table) => [
+    index("daemon_cached_state_host_idx").on(table.daemonHostId),
   ],
 );
 
@@ -60,5 +78,16 @@ export const daemonHostRelations = relations(daemonHost, ({ one }) => ({
   space: one(space, {
     fields: [daemonHost.organizationId],
     references: [space.id],
+  }),
+  cachedState: one(daemonCachedState, {
+    fields: [daemonHost.id],
+    references: [daemonCachedState.daemonHostId],
+  }),
+}));
+
+export const daemonCachedStateRelations = relations(daemonCachedState, ({ one }) => ({
+  daemonHost: one(daemonHost, {
+    fields: [daemonCachedState.daemonHostId],
+    references: [daemonHost.id],
   }),
 }));

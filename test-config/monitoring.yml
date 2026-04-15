@@ -1,0 +1,32 @@
+http:
+  routers:
+    grafana-router:
+      rule: "Host(`grafana.example.com`)"
+      entryPoints:
+        - websecure
+      service: grafana-service
+      tls:
+        certResolver: letsencrypt
+
+    prometheus-router:
+      rule: "Host(`prometheus.example.com`)"
+      entryPoints:
+        - web
+      service: prometheus-service
+
+  services:
+    grafana-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.3.10:3000"
+
+    prometheus-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.3.20:9090"
+
+  middlewares:
+    grafana-basicauth:
+      basicAuth:
+        users:
+          - "admin:$apr1$encrypted"
