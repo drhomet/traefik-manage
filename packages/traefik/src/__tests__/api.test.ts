@@ -38,7 +38,7 @@ describe('fetchRouters', () => {
       service: 'myapp@docker',
       tls: true,
       certResolver: 'letsencrypt',
-      source: 'api',
+      source: 'docker',
     })
     expect(mockFetch).toHaveBeenCalledWith('http://traefik:8080/api/http/routers')
   })
@@ -70,7 +70,7 @@ describe('fetchServices', () => {
     expect(services[0]).toMatchObject({
       name: 'myapp@docker',
       loadBalancerUrls: ['http://172.18.0.5:3000'],
-      source: 'api',
+      source: 'docker',
     })
   })
 })
@@ -101,7 +101,7 @@ describe('fetchMiddlewares', () => {
     expect(middlewares[0]).toMatchObject({
       name: 'auth@docker',
       type: 'headers',
-      source: 'api',
+      source: 'docker',
     })
   })
 })

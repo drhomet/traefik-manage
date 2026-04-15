@@ -15,13 +15,6 @@ import {
 } from '@/components/ui/table'
 import { Card, CardContent } from '@/components/ui/card'
 import { Search, Loader2, AlertCircle } from 'lucide-react'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 
 export const Route = createFileRoute('/_dashboard/dashboard/middlewares')({
   ssr: 'data-only',
@@ -29,11 +22,9 @@ export const Route = createFileRoute('/_dashboard/dashboard/middlewares')({
 })
 
 function SourceBadge({ source, sourceFile }: { source: string; sourceFile?: string }) {
-  const variants: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-    api: 'default',
+  const variants: Record<string, 'default' | 'secondary' | 'outline'> = {
     file: 'secondary',
     docker: 'outline',
-    daemon: 'outline',
   }
   return (
     <div className="flex flex-col gap-0.5">
@@ -50,7 +41,6 @@ function SourceBadge({ source, sourceFile }: { source: string; sourceFile?: stri
 function MiddlewaresPage() {
   const { data: activeOrg } = authClient.useActiveOrganization()
   const [search, setSearch] = useState('')
-  const [sourceFilter, setSourceFilter] = useState<string>('all')
 
   const { data, isPending } = useQuery(
     orpc.traefik.middlewares.queryOptions({
@@ -60,13 +50,10 @@ function MiddlewaresPage() {
   )
 
   const middlewares = (data?.middlewares ?? []).filter((m) => {
-    if (sourceFilter !== 'all' && m.source !== sourceFilter) return false
     if (!search) return true
     const q = search.toLowerCase()
     return m.name.toLowerCase().includes(q) || m.type.toLowerCase().includes(q)
   })
-
-  const availableSources = [...new Set((data?.middlewares ?? []).map((m) => m.source))]
 
   return (
     <div className="p-6 space-y-4">
@@ -74,32 +61,17 @@ function MiddlewaresPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Middlewares</h2>
           <p className="text-muted-foreground">
-            HTTP middlewares configured in your Traefik instance.
+            HTTP middlewares configured across all hosts.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {availableSources.length > 1 && (
-            <Select value={sourceFilter} onValueChange={setSourceFilter}>
-              <SelectTrigger className="w-[120px]">
-                <SelectValue placeholder="Source" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All sources</SelectItem>
-                {availableSources.map((s) => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          <div className="relative w-72">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search middlewares..."
-              className="pl-8"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+        <div className="relative w-72">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search middlewares..."
+            className="pl-8"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
       </div>
 
@@ -123,6 +95,7 @@ function MiddlewaresPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Source</TableHead>
+                <TableHead>Host</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Configuration</TableHead>
               </TableRow>
@@ -130,18 +103,23 @@ function MiddlewaresPage() {
             <TableBody>
               {middlewares.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                     {search ? 'No middlewares match your search.' : 'No middlewares found. Check your connection settings.'}
                   </TableCell>
                 </TableRow>
               ) : (
-                middlewares.map((mw) => (
-                  <TableRow key={mw.name}>
+                middlewares.map((mw, i) => (
+                  <TableRow key={`${mw.name}-${mw.host}-${i}`}>
                     <TableCell className="font-medium font-mono text-sm">
                       {mw.name}
                     </TableCell>
                     <TableCell>
                       <SourceBadge source={mw.source} sourceFile={mw.sourceFile} />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {mw.host}
+                      </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline">{mw.type}</Badge>

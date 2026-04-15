@@ -21,8 +21,8 @@ export async function readDynamicConfigs(dirPath: string): Promise<TraefikDynami
 
     if (!parsed?.http) continue
 
-    const routers = parseRouters(parsed.http.routers, filePath)
     const services = parseServices(parsed.http.services, filePath)
+    const routers = parseRouters(parsed.http.routers, filePath, services)
     const middlewares = parseMiddlewares(parsed.http.middlewares, filePath)
 
     configs.push({ filePath, routers, services, middlewares })
@@ -34,20 +34,31 @@ export async function readDynamicConfigs(dirPath: string): Promise<TraefikDynami
 function parseRouters(
   routersObj: Record<string, any> | undefined,
   filePath: string,
+  services: Service[],
 ): Router[] {
   if (!routersObj) return []
 
-  return Object.entries(routersObj).map(([name, cfg]) => ({
-    name,
-    rule: cfg.rule ?? '',
-    entryPoints: cfg.entryPoints ?? [],
-    service: cfg.service ?? name,
-    middlewares: cfg.middlewares ?? [],
-    tls: !!cfg.tls,
-    certResolver: cfg.tls?.certResolver,
-    source: 'file' as const,
-    sourceFile: filePath,
-  }))
+  const serviceMap = new Map(services.map((s) => [s.name, s]))
+
+  return Object.entries(routersObj).map(([name, cfg]) => {
+    const serviceName = cfg.service ?? name
+    const linkedService = serviceMap.get(serviceName)
+
+    return {
+      name,
+      rule: cfg.rule ?? '',
+      entryPoints: cfg.entryPoints ?? [],
+      service: serviceName,
+      middlewares: cfg.middlewares ?? [],
+      tls: !!cfg.tls,
+      certResolver: cfg.tls?.certResolver,
+      source: 'file' as const,
+      sourceFile: filePath,
+      host: 'local',
+      hostType: 'host' as const,
+      backendUrls: linkedService?.loadBalancerUrls ?? [],
+    }
+  })
 }
 
 function parseServices(
@@ -65,6 +76,8 @@ function parseServices(
       loadBalancerUrls: urls,
       source: 'file' as const,
       sourceFile: filePath,
+      host: 'local',
+      hostType: 'host' as const,
     }
   })
 }
@@ -86,6 +99,8 @@ function parseMiddlewares(
       config,
       source: 'file' as const,
       sourceFile: filePath,
+      host: 'local',
+      hostType: 'host' as const,
     }
   })
 }

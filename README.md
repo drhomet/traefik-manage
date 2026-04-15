@@ -1,161 +1,111 @@
-# TanStack Start + Better Auth Monorepo Template
+# traefik-manage
 
-A production-ready monorepo template for building multi-tenant SaaS applications with **TanStack Start**, **Better Auth**, **Drizzle ORM**, and **oRPC**.
+A unified web dashboard for viewing and managing Traefik dynamic configuration across multiple sources. Built with TanStack Start, Better Auth, and oRPC on top of a monorepo template.
+
+## What it does
+
+- **View all Traefik routers, services, and middlewares** in one place — from YAML files, Docker labels, and the Traefik API
+- **Multi-host support** — see configuration from your local machine AND remote hosts via a daemon agent
+- **Clickable URLs** — routers show the parsed hostname as a clickable link, plus the backend IP:port (useful when DNS is down)
+- **CRUD for YAML configs** — add/edit/delete routers directly from the UI, written to YAML files that Traefik watches (partially working — see Known Issues)
+- **Organization-based** — each org represents an environment (e.g. "Production", "Home Lab")
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
 | **Framework** | TanStack Start (React 19, Vite, Nitro SSR) |
-| **Routing** | TanStack Router (file-based, SSR) |
-| **Data Fetching** | TanStack Query + oRPC |
-| **Authentication** | Better Auth (email/password, sessions, organizations) |
-| **Database** | PostgreSQL + Drizzle ORM |
+| **Auth** | Better Auth (email/password, sessions, organizations) |
+| **Database** | SQLite + Drizzle ORM (`better-sqlite3` for Node/Nitro) |
+| **API** | oRPC (type-safe RPC) |
 | **UI** | shadcn/ui + Tailwind CSS v4 |
 | **Monorepo** | Bun workspaces + Turborepo |
-| **Forms** | TanStack Form + Zod validation |
-| **Tables** | TanStack Table with sorting, pagination, search |
 
 ## Project Structure
 
 ```
-.
 ├── apps/
-│   └── web/                    # TanStack Start application
-│       └── src/
-│           ├── routes/         # File-based routing
-│           ├── components/     # UI components (shadcn/ui)
-│           ├── hooks/          # Custom React hooks
-│           ├── lib/            # Utilities (auth, orpc client)
-│           └── middleware/     # Server-side auth middleware
+│   ├── web/              # TanStack Start app (dashboard UI)
+│   └── daemon/           # Bun agent for remote Docker hosts
 ├── packages/
-│   ├── auth/                   # Better Auth config (server + client)
-│   ├── api/                    # oRPC router & procedures
-│   └── db/                     # Drizzle schema, client & migrations
-├── scripts/                    # Seed scripts
-├── docker-compose.yml          # PostgreSQL (pgvector)
-└── turbo.json                  # Turborepo config
+│   ├── api/              # oRPC router (auth, connection, traefik CRUD)
+│   ├── db/               # Drizzle ORM + SQLite schema
+│   ├── traefik/          # YAML file parser, Traefik API client, YAML editor
+│   ├── docker/           # Docker socket client + label parser
+│   └── auth/             # Better Auth with org plugin
+├── test-config/          # Test YAML configs + production examples
+├── scripts/              # Seed scripts
+└── docker-compose.test.yml  # Test environment with labeled containers
 ```
 
-## Features
+## Data Sources
 
-- **Full-stack type safety** -- Types flow from database schema through API to client
-- **Authentication** -- Email/password sign-up/sign-in with session management
-- **Multi-tenancy (Spaces)** -- Organization/workspace support via Better Auth's organization plugin
-- **RBAC** -- Role-based access control with three roles (member, admin, owner) and granular permissions
-- **Protected routes** -- Server-side middleware guards dashboard routes
-- **oRPC API layer** -- Type-safe RPC with public, protected, and org-scoped procedures
-- **Dark/light theme** -- Persisted theme toggle
-- **Data tables** -- Sortable, searchable, paginated tables
-- **Onboarding flow** -- Guided space creation for new users
-- **Database seeding** -- Script to populate demo data
+| Source | How it works | `source` field | `hostType` field |
+|--------|-------------|----------------|-----------------|
+| **YAML files** | Reads `.yml` files from a configured (or default `./config`) directory | `file` | `host` |
+| **Traefik API** | Fetches from `http://traefik:8080/api/http/*` | `docker` | `host` |
+| **Local Docker** | Reads labels from Docker socket at `/var/run/docker.sock` | `docker` | `host` |
+| **Daemon** | Remote Bun agent POSTs container labels to main app | `docker` | `daemon` |
 
-## RBAC Permissions
-
-| Action | Member | Admin | Owner |
-|--------|--------|-------|-------|
-| View organization | yes | yes | yes |
-| Update organization | -- | yes | yes |
-| Delete organization | -- | -- | yes |
-| View members | yes | yes | yes |
-| Invite members | -- | yes | yes |
-| Update member roles | -- | yes | yes |
-| Remove members | -- | yes | yes |
-
-## Getting Started
-
-### Prerequisites
-
-- [Bun](https://bun.sh) (package manager & runtime)
-- [Docker](https://www.docker.com/) (for PostgreSQL)
-
-### 1. Clone & install
+## Running locally
 
 ```bash
-git clone <repo-url>
-cd tanstackstart-betterauth-monorepo-template
 bun install
+bun run dev              # starts web app on :3001
 ```
 
-### 2. Start the database
+### Testing with Docker containers
 
 ```bash
-docker compose up -d postgres-v2
+docker compose -f docker-compose.test.yml up -d
+bun run scripts/seed-test-sources.ts   # seeds connection settings + daemon host
 ```
 
-This starts a PostgreSQL 16 instance with pgvector on port **5433**.
+### Daemon agent
 
-### 3. Configure environment variables
+The daemon runs on remote hosts and reports Docker container labels back to the main app:
 
 ```bash
-cp .env.example .env
+MAIN_APP_URL=http://your-app:3001
+DAEMON_API_KEY=<from registering a daemon host in the UI>
+DOCKER_SOCKET_PATH=/var/run/docker.sock
+POLL_INTERVAL=10000
 ```
 
-Update `DATABASE_URI` in `.env`:
-
-```
-DATABASE_URI=postgres://postgres:postgres@localhost:5433/quiz-hustlers-v2
-```
-
-### 4. Push the schema & seed
+## Tests
 
 ```bash
-cd packages/db
-bun run db:push        # Apply schema to database
-cd ../..
-bun run seed           # Seed demo data (optional)
+bunx vitest run --exclude "packages/traefik/dist/**" --exclude "packages/docker/dist/**"
 ```
 
-### 5. Run the dev server
+24 tests across 6 test files covering: Docker label parsing, Traefik API client, YAML file parsing, config merging, and YAML editor CRUD with comment preservation.
 
-```bash
-bun run dev            # Starts all apps via Turborepo
-# or
-bun run dev:web        # Start only the web app
-```
+---
 
-The app will be available at **http://localhost:3000**.
+## Known Issues & Drawbacks
 
-## Key Commands
+### YAML CRUD — not fully working
 
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Start all apps in development mode |
-| `bun run dev:web` | Start only the web app |
-| `bun run build` | Build all packages |
-| `bun run lint` | Lint all packages |
-| `bun run seed` | Seed the database |
-| `bun run seed:clean` | Clean and re-seed the database |
+The Add/Edit/Delete Router modal UI is implemented but **has end-to-end issues**:
 
-### Database Commands (run from `packages/db`)
+1. **Add Router from UI produces errors or does not take effect** — The oRPC mutation, YAML editor, and file writing all work individually (tested), but the full flow from modal → API → file write → Traefik picking up the change → table refresh has issues. The YAML editor generates correct block-style output (verified), but something in the chain breaks in production use.
 
-| Command | Description |
-|---------|-------------|
-| `bun run db:generate` | Generate Drizzle migrations |
-| `bun run db:push` | Push schema to database |
-| `bun run db:studio` | Open Drizzle Studio (visual DB editor) |
-| `bun run db:generate-auth` | Regenerate Better Auth schema |
+2. **Router name validation** — A basic `spaces → dashes` sanitizer exists but needs more thorough validation (no special chars, no duplicates across files, etc.).
 
-## Architecture
+3. **No Traefik file watcher integration** — After editing a YAML file, Traefik picks up changes only if `watch: true` is set in its static config for the file provider. Our app doesn't verify or configure this.
 
-```
-Client (React 19)
-  -> TanStack Router (file-based routes, SSR)
-    -> TanStack Query (cache & mutations)
-      -> oRPC Client
-        -> Nitro Server (SSR)
-          -> oRPC Middleware (auth, org context)
-            -> Better Auth API
-              -> Drizzle ORM -> PostgreSQL
-```
+4. **Delete orphan detection is file-scoped** — The orphan service check only looks within the same file. If another file references the same service name, we'd incorrectly delete it.
 
-### API Middleware Chain
+5. **Comment preservation on rename** — Works for in-place edits (same key name). Renaming a router loses the YAML comment attached to the old key.
 
-1. **Base** -- Extracts request headers
-2. **Public** -- Optionally resolves the authenticated user
-3. **Protected** -- Requires a valid session (returns 401 otherwise)
-4. **Org-scoped** -- Requires authentication + active organization membership with permission checks
+### Host switcher — not built
 
-## License
+The dashboard shows all data from all hosts mixed together. A host switcher component (checkboxes for "This Host" + each daemon) was planned but not implemented. The `hostType` field (`host` | `daemon`) is on all types and ready to filter on.
 
-MIT
+### Other TODOs
+
+- **Issue #13: Dockerfiles** — Production Docker images for the web app and daemon are not built yet.
+- **Edit/delete for services and middlewares** — Only routers have CRUD UI. Services and middlewares are read-only.
+- **No optimistic updates** — After add/edit/delete, the table refetches from the server.
+- **Daemon health monitoring** — `lastSeenAt` is tracked but there's no alerting when a daemon goes offline.
+- **`bun-types` in daemon build** — The daemon `tsc` build fails due to a `bun-types` resolution issue. The daemon runs fine with `bun run` directly.

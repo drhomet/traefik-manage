@@ -14,6 +14,9 @@ describe('mergeConfigs', () => {
         tls: true,
         source: 'file',
         sourceFile: '/config/dynamic/myapp.yml',
+        host: 'local',
+        hostType: 'host' as const,
+        backendUrls: ['http://myapp:3000'],
       },
     ]
     const dockerRouters: Router[] = [
@@ -25,14 +28,17 @@ describe('mergeConfigs', () => {
         middlewares: [],
         tls: true,
         source: 'docker',
+        host: 'local',
+        hostType: 'host' as const,
+        backendUrls: ['http://172.18.0.5:4000'],
       },
     ]
 
     const fileServices: Service[] = [
-      { name: 'myapp', loadBalancerUrls: ['http://myapp:3000'], source: 'file' },
+      { name: 'myapp', loadBalancerUrls: ['http://myapp:3000'], source: 'file', host: 'local', hostType: 'host' },
     ]
     const dockerServices: Service[] = [
-      { name: 'api', loadBalancerUrls: ['http://172.18.0.5:4000'], source: 'docker' },
+      { name: 'api', loadBalancerUrls: ['http://172.18.0.5:4000'], source: 'docker', host: 'local', hostType: 'host' },
     ]
 
     const result = mergeConfigs([

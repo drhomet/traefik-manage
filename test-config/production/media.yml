@@ -1,0 +1,211 @@
+http:
+# ─────────────────────────────────────────────
+  # MIDDLEWARES
+  # ─────────────────────────────────────────────
+  middlewares:
+    redirect-to-https:
+      redirectScheme:
+        scheme: https
+
+    authelia-auth:
+      forwardAuth:
+        address: "http://authelia:9091/api/verify?rd=https://authelia.remni.xyz"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - Remote-User
+          - Remote-Groups
+          - Remote-Name
+          - Remote-Email
+
+  routers:
+    # Radarr
+    radarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`radarr.homet`)
+      service: radarr-service
+
+    radarr-external:
+      entryPoints:
+        - https
+      rule: Host(`radarr.remni.xyz`)
+      service: radarr-service
+      tls:
+        certResolver: cloudflare
+
+    # Sonarr
+    sonarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`sonarr.homet`)
+      service: sonarr-service
+
+    sonarr-external:
+      entryPoints:
+        - https
+      rule: Host(`sonarr.remni.xyz`)
+      service: sonarr-service
+      tls:
+        certResolver: cloudflare
+
+    # AniSonarr
+    anisonarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`anisonarr.homet`)
+      service: anisonarr-service
+
+    anisonarr-external:
+      entryPoints:
+        - https
+      rule: Host(`anisonarr.remni.xyz`)
+      service: anisonarr-service
+      tls:
+        certResolver: cloudflare
+
+    # Prowlarr
+    prowlarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`prowlarr.homet`)
+      service: prowlarr-service
+
+    prowlarr-external:
+      entryPoints:
+        - https
+      rule: Host(`prowlarr.remni.xyz`)
+      service: prowlarr-service
+      tls:
+        certResolver: cloudflare
+
+    # Profilarr
+    profilarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`profilarr.homet`)
+      service: profilarr-service
+
+    profilarr-external:
+      entryPoints:
+        - https
+      rule: Host(`profilarr.remni.xyz`)
+      service: profilarr-service
+      tls:
+        certResolver: cloudflare
+
+    # AniProfilarr
+    aniprofilarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`aniprofilarr.homet`)
+      service: aniprofilarr-service
+
+    aniprofilarr-external:
+      entryPoints:
+        - https
+      rule: Host(`aniprofilarr.remni.xyz`)
+      service: aniprofilarr-service
+      tls:
+        certResolver: cloudflare
+
+    # ─────────────────────────────────────────────
+    # INTERNAL BAZARR → Protected by Authelia
+    # http://bazarr.homet
+    # ─────────────────────────────────────────────
+    bazarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`bazarr.homet`)
+      service: bazarr-service
+
+    # ─────────────────────────────────────────────
+    # EXTERNAL BAZARR → Protected by Authelia
+    # https://bazarr.remni.xyz
+    # ─────────────────────────────────────────────
+    bazarr-external:
+      entryPoints:
+        - http
+        - https
+      rule: Host(`bazarr.remni.xyz`)
+      service: bazarr-service
+      tls:
+        certResolver: cloudflare
+      middlewares:
+        - redirect-to-https
+        - authelia-auth   # ADD THIS LINE
+
+    # AniBazarr
+    anibazarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`anibazarr.homet`)
+      service: anibazarr-service
+
+    anibazarr-external:
+      entryPoints:
+        - https
+      rule: Host(`anibazarr.remni.xyz`)
+      service: anibazarr-service
+      tls:
+        certResolver: cloudflare
+    
+    # Lingarr
+    lingarr-internal:
+      entryPoints:
+        - http
+      rule: Host(`lingarr.homet`)
+      service: lingarr-service
+
+    lingarr-external:
+      entryPoints:
+        - https
+      rule: Host(`lingarr.remni.xyz`)
+      service: lingarr-service
+      tls:
+        certResolver: cloudflare
+
+  services:
+    radarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:7878"  # Replace with Radarr host/port
+
+    sonarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:8989"  # Replace with Sonarr host/port
+
+    anisonarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:8990"  # Replace with AniSonarr host/port
+
+    prowlarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:9696"  # Replace with Prowlarr host/port
+
+    profilarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:6868"  # Replace with Profilarr host/port
+
+    aniprofilarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:6869"  # Replace with AniProfilarr host/port
+
+    bazarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:6767"  # Replace with Bazarr host/port
+
+    anibazarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:6768"  # Replace with AniBazarr host/port
+    
+    lingarr-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.223:9876"  # Replace with AniLingarr host/port

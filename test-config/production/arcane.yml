@@ -1,0 +1,22 @@
+http:
+  routers:
+    arcane-internal:
+      entryPoints:
+        - http
+      rule: Host(`arcane.homet`)
+      service: arcane-internal
+
+    # External Jellyfin via Cloudflare
+    arcane-external:
+      entryPoints:
+        - https
+      rule: Host(`arcane.remni.xyz`)
+      service: arcane-internal
+      tls:
+        certResolver: cloudflare  # Use your Cloudflare cert resolver
+
+  services:
+    arcane-internal:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.123:3552"

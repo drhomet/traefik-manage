@@ -1,0 +1,34 @@
+http:
+  routers:
+    jellysub-internal:
+      entryPoints:
+        - http
+      rule: Host(`jellysub.homet`)
+      service: jellysub-internal
+    
+    # Internal Jellyfin
+    jelly-internal:
+      entryPoints:
+        - http
+      rule: Host(`jelly.homet`)
+      service: jellyfin-service
+
+    # External Jellyfin via Cloudflare
+    jellyfin-external:
+      entryPoints:
+        - https
+      rule: Host(`jelly.remni.xyz`)
+      service: jellyfin-service
+      tls:
+        certResolver: cloudflare  # Use your Cloudflare cert resolver
+
+  services:
+    jellysub-internal:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.123:8001"
+    
+    jellyfin-service:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.0.234:8096"

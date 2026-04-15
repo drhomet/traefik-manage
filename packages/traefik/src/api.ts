@@ -12,7 +12,10 @@ export async function fetchRouters(apiUrl: string): Promise<Router[]> {
     middlewares: r.middlewares ?? [],
     tls: !!r.tls,
     certResolver: r.tls?.certResolver,
-    source: 'api' as const,
+    source: 'docker' as const,
+    host: 'local',
+    hostType: 'host' as const,
+    backendUrls: [],
   }))
 }
 
@@ -27,7 +30,9 @@ export async function fetchServices(apiUrl: string): Promise<Service[]> {
     return {
       name: s.name,
       loadBalancerUrls: urls,
-      source: 'api' as const,
+      source: 'docker' as const,
+      host: 'local',
+    hostType: 'host' as const,
     }
   })
 }
@@ -42,6 +47,8 @@ export async function fetchMiddlewares(apiUrl: string): Promise<Middleware[]> {
     config: Object.fromEntries(
       Object.entries(m).filter(([key]) => !['name', 'type', 'status', 'provider', 'usedBy'].includes(key)),
     ),
-    source: 'api' as const,
+    source: 'docker' as const,
+    host: 'local',
+    hostType: 'host' as const,
   }))
 }

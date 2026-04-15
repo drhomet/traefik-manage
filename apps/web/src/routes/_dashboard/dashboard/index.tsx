@@ -12,22 +12,19 @@ export const Route = createFileRoute('/_dashboard/dashboard/')({
   component: DashboardHome,
 })
 
-function SourceBreakdown({ bySource }: { bySource: Record<string, number> }) {
-  const sourceColors: Record<string, 'default' | 'secondary' | 'outline'> = {
-    api: 'default',
-    file: 'secondary',
-    docker: 'outline',
-    daemon: 'outline',
-  }
-
-  const entries = Object.entries(bySource)
+function HostBreakdown({ byHost }: { byHost: Record<string, number> }) {
+  const entries = Object.entries(byHost)
   if (entries.length === 0) return null
 
   return (
     <div className="flex gap-1.5 flex-wrap mt-2">
-      {entries.map(([source, count]) => (
-        <Badge key={source} variant={sourceColors[source] ?? 'secondary'} className="text-xs">
-          {source}: {count}
+      {entries.map(([host, count]) => (
+        <Badge
+          key={host}
+          variant={host === 'local' ? 'secondary' : 'outline'}
+          className="text-xs"
+        >
+          {host}: {count}
         </Badge>
       ))}
     </div>
@@ -57,21 +54,21 @@ function DashboardHome() {
       title: 'Routers',
       icon: RouteIcon,
       total: summary?.routers.total ?? 0,
-      bySource: summary?.routers.bySource ?? {},
+      byHost: summary?.routers.byHost ?? {},
       href: '/dashboard/routers',
     },
     {
       title: 'Services',
       icon: Server,
       total: summary?.services.total ?? 0,
-      bySource: summary?.services.bySource ?? {},
+      byHost: summary?.services.byHost ?? {},
       href: '/dashboard/services',
     },
     {
       title: 'Middlewares',
       icon: Layers,
       total: summary?.middlewares.total ?? 0,
-      bySource: summary?.middlewares.bySource ?? {},
+      byHost: summary?.middlewares.byHost ?? {},
       href: '/dashboard/middlewares',
     },
   ]
@@ -81,9 +78,20 @@ function DashboardHome() {
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
         <p className="text-muted-foreground">
-          Overview of your Traefik configuration across all sources.
+          Overview of your Traefik configuration across all hosts.
         </p>
       </div>
+
+      {(summary?.hosts?.length ?? 0) > 0 && (
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Hosts:</span>
+          {summary!.hosts.map((h) => (
+            <Badge key={h} variant={h === 'local' ? 'default' : 'outline'}>
+              {h === 'local' ? 'This Host' : h}
+            </Badge>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         {cards.map((card) => (
@@ -95,7 +103,7 @@ function DashboardHome() {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{card.total}</div>
-                <SourceBreakdown bySource={card.bySource} />
+                <HostBreakdown byHost={card.byHost} />
               </CardContent>
             </Card>
           </Link>

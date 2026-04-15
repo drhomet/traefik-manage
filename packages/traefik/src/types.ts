@@ -1,5 +1,8 @@
 /** Source type for a configuration entry */
-export type ConfigSource = 'file' | 'docker' | 'daemon' | 'api'
+export type ConfigSource = 'file' | 'docker'
+
+/** Whether this entry comes from the local host or a remote daemon */
+export type HostType = 'host' | 'daemon'
 
 export interface Router {
   name: string
@@ -11,6 +14,10 @@ export interface Router {
   certResolver?: string
   source: ConfigSource
   sourceFile?: string
+  host: string // "local" or daemon host name
+  hostType: HostType
+  /** Resolved backend URLs from the linked service */
+  backendUrls: string[]
 }
 
 export interface Service {
@@ -18,6 +25,8 @@ export interface Service {
   loadBalancerUrls: string[]
   source: ConfigSource
   sourceFile?: string
+  host: string
+  hostType: HostType
 }
 
 export interface Middleware {
@@ -26,6 +35,8 @@ export interface Middleware {
   config: Record<string, unknown>
   source: ConfigSource
   sourceFile?: string
+  host: string
+  hostType: HostType
 }
 
 /** Parsed dynamic config from a single YAML file */
